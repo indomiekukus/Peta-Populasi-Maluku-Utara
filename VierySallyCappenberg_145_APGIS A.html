@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+	<meta charset="UTF-8">
+	<title>PETA POPULASI WILAYAH PROVINSI MALUKU UTARA</title>
+
+	 <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #map {
+            width: 100%;
+            height: 100vh;
+        }
+
+        .legend {
+            background: white;
+            padding: 10px;
+            line-height: 18px;
+            color: #333;
+        }
+
+        .legend i {
+            width: 18px;
+            height: 18px;
+            float: left;
+            margin-right: 8px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+	var map = L.map('map').setView([0.089, 124.327], 6);
+
+	var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+});
+
+var esri = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { attribution: '© Esri' }
+);
+
+osm.addTo(map);
+
+var dataPopulasi = [
+    { nama: "Kota Ternate", lokasi: [0.7893, 127.3890], populasi: 205000 },
+    { nama: "Kota Tidore Kepulauan", lokasi: [0.6956, 127.4047], populasi: 98000 },
+    { nama: "Halmahera Barat", lokasi: [1.2, 127.5], populasi: 125000 },
+    { nama: "Halmahera Tengah", lokasi: [0.5, 128.2], populasi: 55000 },
+    { nama: "Halmahera Selatan", lokasi: [-0.6, 127.6], populasi: 230000 },
+    { nama: "Halmahera Utara", lokasi: [1.6, 127.9], populasi: 190000 },
+    { nama: "Kepulauan Sula", lokasi: [-1.9, 125.9], populasi: 105000 },
+    { nama: "Pulau Morotai", lokasi: [2.3, 128.4], populasi: 78000 }
+];
+
+function getColor(pop) {
+    return pop > 200000 ? '#084081' :
+           pop > 150000 ? '#0868ac' :
+           pop > 100000 ? '#2b8cbe' :
+           pop > 50000  ? '#4eb3d3' :
+                          '#7bccc4';
+}
+
+function getRadius(pop) {
+    return Math.sqrt(pop) / 20;
+}
+
+var layerPopulasi = L.layerGroup();
+
+dataPopulasi.forEach(function(d) {
+    L.circleMarker(d.lokasi, {
+        radius: getRadius(d.populasi),
+        fillColor: getColor(d.populasi),
+        color: "#000",
+        weight: 1,
+        fillOpacity: 0.7
+    })
+    .bindPopup(
+        "<b>" + d.nama + "</b><br>" +
+        "Populasi: " + d.populasi.toLocaleString() + " jiwa"
+    )
+    .addTo(layerPopulasi);
+});
+
+layerPopulasi.addTo(map);
+
+var legend = L.control({position: 'bottomright'});
+
+legend.onAdd = function () {
+    var div = L.DomUtil.create('div', 'legend');
+    var grades = [0, 50000, 100000, 150000, 200000];
+
+    div.innerHTML += "<b>Populasi (jiwa)</b><br>";
+
+    for (var i = 0; i < grades.length; i++) {
+        div.innerHTML +=
+            '<i style="background:' + getColor(grades[i] + 1) + '"></i> ' +
+            grades[i].toLocaleString() +
+            (grades[i + 1] ? '&ndash;' + grades[i + 1].toLocaleString() + '<br>' : '+');
+    }
+
+    return div;
+};
+
+legend.addTo(map);
+
+</script>
+
+</body>
+</html>
